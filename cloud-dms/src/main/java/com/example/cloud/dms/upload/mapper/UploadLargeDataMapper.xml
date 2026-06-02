@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.cloud.dms.upload.mapper.UploadLargeDataMapper">
+
+    <!--
+        Batch Executor 单行插入 SQL。
+
+        服务层会使用 ExecutorType.BATCH 的 SqlSessionTemplate 循环调用 insert(entity)，
+        MyBatis 会缓存相同 SQL 模板，达到 2000 条后由 flushStatements() 批量发送给数据库。
+
+        这里不要再使用 foreach 拼多 values SQL，否则就不是 Batch Executor 的典型用法，
+        rewriteBatchedStatements=true 也难以发挥预期效果。
+    -->
+    <insert id="insert" parameterType="com.example.cloud.dms.upload.entity.UploadLargeDataEntity">
+        insert into upload_large_data (
+            upload_batch_no, varchar_col_001, varchar_col_002, varchar_col_003, varchar_col_004,
+            varchar_col_005, varchar_col_006, varchar_col_007, varchar_col_008, varchar_col_009,
+            varchar_col_010, varchar_col_011, varchar_col_012, varchar_col_013, varchar_col_014,
+            varchar_col_015, varchar_col_016, varchar_col_017, varchar_col_018, varchar_col_019,
+            varchar_col_020, varchar_col_021, varchar_col_022, varchar_col_023, varchar_col_024,
+            varchar_col_025, varchar_col_026, varchar_col_027, varchar_col_028, varchar_col_029,
+            varchar_col_030, varchar_col_031, varchar_col_032, varchar_col_033, varchar_col_034,
+            varchar_col_035, varchar_col_036, varchar_col_037, varchar_col_038, varchar_col_039,
+            varchar_col_040, varchar_col_041, varchar_col_042, varchar_col_043, varchar_col_044,
+            varchar_col_045, varchar_col_046, varchar_col_047, varchar_col_048, varchar_col_049,
+            varchar_col_050, varchar_col_051, varchar_col_052, varchar_col_053, varchar_col_054,
+            varchar_col_055, varchar_col_056, varchar_col_057, varchar_col_058, varchar_col_059,
+            varchar_col_060, varchar_col_061, varchar_col_062, varchar_col_063, varchar_col_064,
+            varchar_col_065, varchar_col_066, varchar_col_067, varchar_col_068, varchar_col_069,
+            varchar_col_070, varchar_col_071, varchar_col_072, varchar_col_073, varchar_col_074,
+            varchar_col_075, varchar_col_076, varchar_col_077, varchar_col_078, varchar_col_079,
+            varchar_col_080, decimal_col_001, decimal_col_002, decimal_col_003, decimal_col_004,
+            decimal_col_005, decimal_col_006, decimal_col_007, decimal_col_008, decimal_col_009,
+            decimal_col_010, decimal_col_011, decimal_col_012, decimal_col_013, decimal_col_014,
+            decimal_col_015, decimal_col_016, decimal_col_017, decimal_col_018, decimal_col_019,
+            decimal_col_020, decimal_col_021, decimal_col_022, decimal_col_023, decimal_col_024,
+            decimal_col_025, decimal_col_026, decimal_col_027, decimal_col_028, decimal_col_029,
+            decimal_col_030, decimal_col_031, decimal_col_032, decimal_col_033, decimal_col_034,
+            decimal_col_035, decimal_col_036, decimal_col_037, decimal_col_038, decimal_col_039,
+            decimal_col_040
+        )
+        values (
+            #{uploadBatchNo}, #{varcharCol001}, #{varcharCol002}, #{varcharCol003}, #{varcharCol004},
+            #{varcharCol005}, #{varcharCol006}, #{varcharCol007}, #{varcharCol008}, #{varcharCol009},
+            #{varcharCol010}, #{varcharCol011}, #{varcharCol012}, #{varcharCol013}, #{varcharCol014},
+            #{varcharCol015}, #{varcharCol016}, #{varcharCol017}, #{varcharCol018}, #{varcharCol019},
+            #{varcharCol020}, #{varcharCol021}, #{varcharCol022}, #{varcharCol023}, #{varcharCol024},
+            #{varcharCol025}, #{varcharCol026}, #{varcharCol027}, #{varcharCol028}, #{varcharCol029},
+            #{varcharCol030}, #{varcharCol031}, #{varcharCol032}, #{varcharCol033}, #{varcharCol034},
+            #{varcharCol035}, #{varcharCol036}, #{varcharCol037}, #{varcharCol038}, #{varcharCol039},
+            #{varcharCol040}, #{varcharCol041}, #{varcharCol042}, #{varcharCol043}, #{varcharCol044},
+            #{varcharCol045}, #{varcharCol046}, #{varcharCol047}, #{varcharCol048}, #{varcharCol049},
+            #{varcharCol050}, #{varcharCol051}, #{varcharCol052}, #{varcharCol053}, #{varcharCol054},
+            #{varcharCol055}, #{varcharCol056}, #{varcharCol057}, #{varcharCol058}, #{varcharCol059},
+            #{varcharCol060}, #{varcharCol061}, #{varcharCol062}, #{varcharCol063}, #{varcharCol064},
+            #{varcharCol065}, #{varcharCol066}, #{varcharCol067}, #{varcharCol068}, #{varcharCol069},
+            #{varcharCol070}, #{varcharCol071}, #{varcharCol072}, #{varcharCol073}, #{varcharCol074},
+            #{varcharCol075}, #{varcharCol076}, #{varcharCol077}, #{varcharCol078}, #{varcharCol079},
+            #{varcharCol080}, #{decimalCol001}, #{decimalCol002}, #{decimalCol003}, #{decimalCol004},
+            #{decimalCol005}, #{decimalCol006}, #{decimalCol007}, #{decimalCol008}, #{decimalCol009},
+            #{decimalCol010}, #{decimalCol011}, #{decimalCol012}, #{decimalCol013}, #{decimalCol014},
+            #{decimalCol015}, #{decimalCol016}, #{decimalCol017}, #{decimalCol018}, #{decimalCol019},
+            #{decimalCol020}, #{decimalCol021}, #{decimalCol022}, #{decimalCol023}, #{decimalCol024},
+            #{decimalCol025}, #{decimalCol026}, #{decimalCol027}, #{decimalCol028}, #{decimalCol029},
+            #{decimalCol030}, #{decimalCol031}, #{decimalCol032}, #{decimalCol033}, #{decimalCol034},
+            #{decimalCol035}, #{decimalCol036}, #{decimalCol037}, #{decimalCol038}, #{decimalCol039},
+            #{decimalCol040}
+        )
+    </insert>
+
+    <!--
+        根据批次号查询上传数据。
+
+        这里显式列出字段，避免 select * 受到表结构新增列影响。
+        Java 字段映射依赖 MyBatis 的 map-underscore-to-camel-case=true。
+    -->
+    <select id="selectByUploadBatchNo" resultType="com.example.cloud.dms.upload.entity.UploadLargeDataEntity">
+        select
+            id, upload_batch_no, varchar_col_001, varchar_col_002, varchar_col_003,
+            varchar_col_004, varchar_col_005, varchar_col_006, varchar_col_007, varchar_col_008,
+            varchar_col_009, varchar_col_010, varchar_col_011, varchar_col_012, varchar_col_013,
+            varchar_col_014, varchar_col_015, varchar_col_016, varchar_col_017, varchar_col_018,
+            varchar_col_019, varchar_col_020, varchar_col_021, varchar_col_022, varchar_col_023,
+            varchar_col_024, varchar_col_025, varchar_col_026, varchar_col_027, varchar_col_028,
+            varchar_col_029, varchar_col_030, varchar_col_031, varchar_col_032, varchar_col_033,
+            varchar_col_034, varchar_col_035, varchar_col_036, varchar_col_037, varchar_col_038,
+            varchar_col_039, varchar_col_040, varchar_col_041, varchar_col_042, varchar_col_043,
+            varchar_col_044, varchar_col_045, varchar_col_046, varchar_col_047, varchar_col_048,
+            varchar_col_049, varchar_col_050, varchar_col_051, varchar_col_052, varchar_col_053,
+            varchar_col_054, varchar_col_055, varchar_col_056, varchar_col_057, varchar_col_058,
+            varchar_col_059, varchar_col_060, varchar_col_061, varchar_col_062, varchar_col_063,
+            varchar_col_064, varchar_col_065, varchar_col_066, varchar_col_067, varchar_col_068,
+            varchar_col_069, varchar_col_070, varchar_col_071, varchar_col_072, varchar_col_073,
+            varchar_col_074, varchar_col_075, varchar_col_076, varchar_col_077, varchar_col_078,
+            varchar_col_079, varchar_col_080, decimal_col_001, decimal_col_002, decimal_col_003,
+            decimal_col_004, decimal_col_005, decimal_col_006, decimal_col_007, decimal_col_008,
+            decimal_col_009, decimal_col_010, decimal_col_011, decimal_col_012, decimal_col_013,
+            decimal_col_014, decimal_col_015, decimal_col_016, decimal_col_017, decimal_col_018,
+            decimal_col_019, decimal_col_020, decimal_col_021, decimal_col_022, decimal_col_023,
+            decimal_col_024, decimal_col_025, decimal_col_026, decimal_col_027, decimal_col_028,
+            decimal_col_029, decimal_col_030, decimal_col_031, decimal_col_032, decimal_col_033,
+            decimal_col_034, decimal_col_035, decimal_col_036, decimal_col_037, decimal_col_038,
+            decimal_col_039, decimal_col_040
+        from upload_large_data
+        where upload_batch_no = #{uploadBatchNo}
+        order by id
+    </select>
+
+    <!--
+        统计指定批次的数据总数，用于分页查询。
+    -->
+    <select id="countByUploadBatchNo" resultType="java.lang.Long">
+        select count(1)
+        from upload_large_data
+        where upload_batch_no = #{uploadBatchNo}
+    </select>
+
+    <!--
+        根据批次号分页查询上传数据。
+
+        查询页面只需要当前页数据，避免一次性把同批次 10 万行数据全部返回给前端。
+        导出接口仍然使用 selectByUploadBatchNo 查询全量数据。
+    -->
+    <select id="selectPageByUploadBatchNo" resultType="com.example.cloud.dms.upload.entity.UploadLargeDataEntity">
+        select
+            id, upload_batch_no, varchar_col_001, varchar_col_002, varchar_col_003,
+            varchar_col_004, varchar_col_005, varchar_col_006, varchar_col_007, varchar_col_008,
+            varchar_col_009, varchar_col_010, varchar_col_011, varchar_col_012, varchar_col_013,
+            varchar_col_014, varchar_col_015, varchar_col_016, varchar_col_017, varchar_col_018,
+            varchar_col_019, varchar_col_020, varchar_col_021, varchar_col_022, varchar_col_023,
+            varchar_col_024, varchar_col_025, varchar_col_026, varchar_col_027, varchar_col_028,
+            varchar_col_029, varchar_col_030, varchar_col_031, varchar_col_032, varchar_col_033,
+            varchar_col_034, varchar_col_035, varchar_col_036, varchar_col_037, varchar_col_038,
+            varchar_col_039, varchar_col_040, varchar_col_041, varchar_col_042, varchar_col_043,
+            varchar_col_044, varchar_col_045, varchar_col_046, varchar_col_047, varchar_col_048,
+            varchar_col_049, varchar_col_050, varchar_col_051, varchar_col_052, varchar_col_053,
+            varchar_col_054, varchar_col_055, varchar_col_056, varchar_col_057, varchar_col_058,
+            varchar_col_059, varchar_col_060, varchar_col_061, varchar_col_062, varchar_col_063,
+            varchar_col_064, varchar_col_065, varchar_col_066, varchar_col_067, varchar_col_068,
+            varchar_col_069, varchar_col_070, varchar_col_071, varchar_col_072, varchar_col_073,
+            varchar_col_074, varchar_col_075, varchar_col_076, varchar_col_077, varchar_col_078,
+            varchar_col_079, varchar_col_080, decimal_col_001, decimal_col_002, decimal_col_003,
+            decimal_col_004, decimal_col_005, decimal_col_006, decimal_col_007, decimal_col_008,
+            decimal_col_009, decimal_col_010, decimal_col_011, decimal_col_012, decimal_col_013,
+            decimal_col_014, decimal_col_015, decimal_col_016, decimal_col_017, decimal_col_018,
+            decimal_col_019, decimal_col_020, decimal_col_021, decimal_col_022, decimal_col_023,
+            decimal_col_024, decimal_col_025, decimal_col_026, decimal_col_027, decimal_col_028,
+            decimal_col_029, decimal_col_030, decimal_col_031, decimal_col_032, decimal_col_033,
+            decimal_col_034, decimal_col_035, decimal_col_036, decimal_col_037, decimal_col_038,
+            decimal_col_039, decimal_col_040
+        from upload_large_data
+        where upload_batch_no = #{uploadBatchNo}
+        order by id
+        limit #{pageSize} offset #{offset}
+    </select>
+
+    <!--
+        导出专用游标分页查询。
+
+        导出只需要从前往后顺序扫描，不需要任意跳页，所以使用 id > lastId。
+        相比 limit offset，游标分页不会因为 offset 越来越大而变慢，也能让服务层分批写出 Excel。
+    -->
+    <select id="selectExportPageByUploadBatchNo" resultType="com.example.cloud.dms.upload.entity.UploadLargeDataEntity">
+        select
+            id, upload_batch_no, varchar_col_001, varchar_col_002, varchar_col_003,
+            varchar_col_004, varchar_col_005, varchar_col_006, varchar_col_007, varchar_col_008,
+            varchar_col_009, varchar_col_010, varchar_col_011, varchar_col_012, varchar_col_013,
+            varchar_col_014, varchar_col_015, varchar_col_016, varchar_col_017, varchar_col_018,
+            varchar_col_019, varchar_col_020, varchar_col_021, varchar_col_022, varchar_col_023,
+            varchar_col_024, varchar_col_025, varchar_col_026, varchar_col_027, varchar_col_028,
+            varchar_col_029, varchar_col_030, varchar_col_031, varchar_col_032, varchar_col_033,
+            varchar_col_034, varchar_col_035, varchar_col_036, varchar_col_037, varchar_col_038,
+            varchar_col_039, varchar_col_040, varchar_col_041, varchar_col_042, varchar_col_043,
+            varchar_col_044, varchar_col_045, varchar_col_046, varchar_col_047, varchar_col_048,
+            varchar_col_049, varchar_col_050, varchar_col_051, varchar_col_052, varchar_col_053,
+            varchar_col_054, varchar_col_055, varchar_col_056, varchar_col_057, varchar_col_058,
+            varchar_col_059, varchar_col_060, varchar_col_061, varchar_col_062, varchar_col_063,
+            varchar_col_064, varchar_col_065, varchar_col_066, varchar_col_067, varchar_col_068,
+            varchar_col_069, varchar_col_070, varchar_col_071, varchar_col_072, varchar_col_073,
+            varchar_col_074, varchar_col_075, varchar_col_076, varchar_col_077, varchar_col_078,
+            varchar_col_079, varchar_col_080, decimal_col_001, decimal_col_002, decimal_col_003,
+            decimal_col_004, decimal_col_005, decimal_col_006, decimal_col_007, decimal_col_008,
+            decimal_col_009, decimal_col_010, decimal_col_011, decimal_col_012, decimal_col_013,
+            decimal_col_014, decimal_col_015, decimal_col_016, decimal_col_017, decimal_col_018,
+            decimal_col_019, decimal_col_020, decimal_col_021, decimal_col_022, decimal_col_023,
+            decimal_col_024, decimal_col_025, decimal_col_026, decimal_col_027, decimal_col_028,
+            decimal_col_029, decimal_col_030, decimal_col_031, decimal_col_032, decimal_col_033,
+            decimal_col_034, decimal_col_035, decimal_col_036, decimal_col_037, decimal_col_038,
+            decimal_col_039, decimal_col_040
+        from upload_large_data
+        where upload_batch_no = #{uploadBatchNo}
+        and id &gt; #{lastId}
+        order by id
+        limit #{pageSize}
+    </select>
+</mapper>
