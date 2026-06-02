@@ -1,0 +1,41 @@
+server:
+  port: 8083
+
+logging:
+  pattern:
+    # TraceIdFilter 会把 X-Trace-Id 写入 MDC；日志中输出该值后，可和网关日志按同一个 ID 串联。
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [traceId:%X{traceId}] %logger{36} - %msg%n"
+
+spring:
+  application:
+    name: cloud-dms
+
+  servlet:
+    multipart:
+      # 单个上传文件的最大大小。10 万行 CSV/Excel 容易超过 Spring Boot 默认 1MB，需要显式放大。
+      max-file-size: 200MB
+      # 单次 multipart 请求的最大大小。通常要大于等于 max-file-size，避免请求体先被框架拒绝。
+      max-request-size: 200MB
+
+  config:
+    import: optional:nacos:cloud-dms.yaml
+
+  cloud:
+    nacos:
+      server-addr: localhost:8848
+      username: nacos
+      password: nacos
+      discovery:
+        server-addr: localhost:8848
+        username: nacos
+        password: nacos
+      config:
+        server-addr: localhost:8848
+        username: nacos
+        password: nacos
+        file-extension: yaml
+
+mybatis:
+  configuration:
+    # upload_large_data 查询时需要把 upload_batch_no、varchar_col_001 等列名映射到 Java 驼峰字段。
+    map-underscore-to-camel-case: true

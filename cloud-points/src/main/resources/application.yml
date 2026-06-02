@@ -1,0 +1,31 @@
+server:
+  port: 8084
+
+logging:
+  pattern:
+    # TraceIdFilter 会把 X-Trace-Id 写入 MDC；日志中输出该值后，可和网关日志按同一个 ID 串联。
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [traceId:%X{traceId}] %logger{36} - %msg%n"
+
+spring:
+  application:
+    name: cloud-points
+
+  config:
+    import: optional:nacos:cloud-order.yaml
+
+  cloud:
+    nacos:
+      server-addr: localhost:8848
+      username: nacos
+      password: nacos
+
+      discovery:
+        server-addr: localhost:8848
+        username: nacos
+        password: nacos
+
+      config:
+        server-addr: localhost:8848
+        username: nacos
+        password: nacos
+        file-extension: yaml

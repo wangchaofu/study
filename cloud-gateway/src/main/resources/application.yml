@@ -1,0 +1,25 @@
+server:
+  port: 8081
+
+logging:
+  pattern:
+    # Logback 会从 MDC 中读取 traceId；网关生成的 TraceId 会随日志输出，便于按 ID 搜索完整链路。
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [traceId:%X{traceId}] %logger{36} - %msg%n"
+
+spring:
+  application:
+    name: cloud-gateway
+
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+        username: nacos
+        password: nacos
+
+    gateway:
+      routes:
+        - id: cloud-user
+          uri: lb://cloud-user
+          predicates:
+            - Path=/user/**
