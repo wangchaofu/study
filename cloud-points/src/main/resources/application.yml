@@ -11,7 +11,7 @@ spring:
     name: cloud-points
 
   config:
-    import: optional:nacos:cloud-order.yaml
+    import: optional:nacos:cloud-points.yaml
 
   cloud:
     nacos:

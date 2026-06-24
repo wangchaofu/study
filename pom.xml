@@ -62,6 +62,13 @@
         <module>cloud-order</module>
         <module>cloud-dms</module>
         <module>cloud-points</module>
+        <module>cloud-import</module>
+        <module>cloud-sql</module>
+        <module>cloud-redis</module>
+        <module>cloud-lock</module>
+        <module>cloud-mq</module>
+        <module>cloud-job</module>
+        <module>cloud-bms</module>
     </modules>
 
     <build>

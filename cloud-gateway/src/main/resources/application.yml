@@ -1,5 +1,5 @@
 server:
-  port: 8081
+  port: 8000
 
 logging:
   pattern:
@@ -9,10 +9,19 @@ logging:
 spring:
   application:
     name: cloud-gateway
+  config:
+    import: optional:nacos:cloud-gateway.yaml
 
   cloud:
     nacos:
+      server-addr: localhost:8848
+      username: nacos
+      password: nacos
       discovery:
+        server-addr: localhost:8848
+        username: nacos
+        password: nacos
+      config:
         server-addr: localhost:8848
         username: nacos
         password: nacos
@@ -23,3 +32,51 @@ spring:
           uri: lb://cloud-user
           predicates:
             - Path=/user/**
+        - id: cloud-order
+          uri: lb://cloud-order
+          predicates:
+            - Path=/order/**
+        - id: cloud-import
+          uri: lb://cloud-import
+          predicates:
+            - Path=/import/**
+        - id: cloud-dms-group-admin
+          uri: lb://cloud-dms
+          predicates:
+            # 组合群管理页主接口归 cloud-dms 处理；必须放在通用 /sql/** 路由之前。
+            - Path=/sql/combination/group-admin/**
+        - id: cloud-dms-relations
+          uri: lb://cloud-dms
+          predicates:
+            # 组合群和组合的关系维护接口归 cloud-dms 处理。
+            - Path=/sql/combination/relations/**
+        - id: cloud-dms-combination
+          uri: lb://cloud-dms
+          predicates:
+            # cloud-dms 内也有 /sql/combination/groups 等组合群查询接口，避免落到 cloud-sql。
+            - Path=/sql/combination/**
+        - id: cloud-sql
+          uri: lb://cloud-sql
+          predicates:
+            - Path=/sql/**
+        - id: cloud-redis
+          uri: lb://cloud-redis
+          predicates:
+            - Path=/redis/**
+        - id: cloud-lock
+          uri: lb://cloud-lock
+          predicates:
+            - Path=/lock/**,/idempotent/**
+        - id: cloud-mq
+          uri: lb://cloud-mq
+          predicates:
+            - Path=/mq/**
+        - id: cloud-job
+          uri: lb://cloud-job
+          predicates:
+            - Path=/job/**
+        - id: cloud-bms
+          uri: lb://cloud-bms
+          predicates:
+            # 财务预算服务接口统一走 /bms/**。
+            - Path=/bms/**

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.cloud.dms.mapper.CmbGroupRelationMapper">
+
+    <!--
+    锁真实组合主表中的 cmbno。
+    注意：如果 dms_combination_info 里没有这个 cmbno，就锁不到任何行。
+    -->
+    <select id="lockCombinationByCmbno" resultType="java.lang.String">
+        SELECT cmbno
+        FROM dms_combination_info
+        WHERE cmbno = #{cmbno}
+        FOR UPDATE
+    </select>
+
+    <!--
+    判断同一个真实组合 cmbno 是否已经存在日期交叉关系。
+    两个区间交叉条件：
+    newStart <= oldEnd AND newEnd >= oldStart
+    -->
+    <select id="countDateOverlap" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM cmb_group_relation
+        WHERE cmbno = #{cmbno}
+        AND (data_state IS NULL OR data_state != '4')
+        AND start_date IS NOT NULL
+        AND end_date IS NOT NULL
+        AND #{startDate} &lt;= end_date
+        AND #{endDate} &gt;= start_date
+    </select>
+
+    <insert id="insertRelation" useGeneratedKeys="true" keyProperty="idCmbGroupRelation" keyColumn="id_cmb_group_relation">
+        INSERT INTO cmb_group_relation (
+        node_id,
+        cmbno,
+        start_date,
+        end_date,
+        data_state,
+        source,
+        created_by,
+        created_date,
+        updated_by,
+        updated_date
+        )
+        VALUES (
+        #{nodeId},
+        #{cmbno},
+        #{startDate},
+        #{endDate},
+        #{dataState},
+        #{source},
+        #{createdBy},
+        #{createdDate},
+        #{updatedBy},
+        #{updatedDate}
+        )
+    </insert>
+
+    <!-- 测试用：清理某个组合的关系数据 -->
+    <delete id="deleteRelationsByCmbno">
+        DELETE FROM cmb_group_relation
+        WHERE cmbno = #{cmbno}
+    </delete>
+
+    <!-- 测试用：插入真实组合数据，保证 SELECT ... FOR UPDATE 能锁到行 -->
+    <insert id="insertTestCombinationIgnore">
+        INSERT IGNORE INTO dms_combination_info (
+        cmbno,
+        cmb_name,
+        cmb_type,
+        date_created,
+        date_updated
+        )
+        VALUES (
+        #{cmbno},
+        #{cmbName},
+        '1',
+        NOW(),
+        NOW()
+        )
+    </insert>
+
+    <!-- 测试用：查询某个组合关系数量 -->
+    <select id="countRelationsByCmbno" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM cmb_group_relation
+        WHERE cmbno = #{cmbno}
+    </select>
+</mapper>

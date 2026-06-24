@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.cloud.bms.mapper.VisitRecordMapper">
+
+    <!-- 回访清单通用查询条件。 -->
+    <sql id="VisitRecordWhere">
+        <where>
+            <if test="customerName != null and customerName != ''">
+                customer_name LIKE CONCAT('%', #{customerName}, '%')
+            </if>
+            <if test="visitStatus != null and visitStatus != ''">
+                AND visit_status = #{visitStatus}
+            </if>
+        </where>
+    </sql>
+
+    <!-- 分页查询回访清单，分页由 PageHelper 处理。 -->
+    <select id="pageVisitRecords"
+            parameterType="com.example.cloud.bms.dto.VisitRecordQueryDTO"
+            resultType="com.example.cloud.bms.dto.VisitRecordRowDTO">
+        SELECT
+        id AS id,
+        customer_name AS customerName,
+        customer_phone AS customerPhone,
+        owner_name AS ownerName,
+        visit_status AS visitStatus,
+        plan_visit_time AS planVisitTime,
+        actual_visit_time AS actualVisitTime,
+        remark AS remark
+        FROM bms_visit_record
+        <include refid="VisitRecordWhere"/>
+        ORDER BY created_at DESC, id DESC
+    </select>
+
+    <!-- 流式查询回访清单，导出时逐行写 Excel，避免一次性加载全部数据。 -->
+    <select id="streamVisitRecords"
+            resultSetType="FORWARD_ONLY"
+            fetchSize="1000"
+            resultType="com.example.cloud.bms.dto.VisitRecordRowDTO">
+        SELECT
+        id AS id,
+        customer_name AS customerName,
+        customer_phone AS customerPhone,
+        owner_name AS ownerName,
+        visit_status AS visitStatus,
+        plan_visit_time AS planVisitTime,
+        actual_visit_time AS actualVisitTime,
+        remark AS remark
+        FROM bms_visit_record
+        <where>
+            <if test="query.customerName != null and query.customerName != ''">
+                customer_name LIKE CONCAT('%', #{query.customerName}, '%')
+            </if>
+            <if test="query.visitStatus != null and query.visitStatus != ''">
+                AND visit_status = #{query.visitStatus}
+            </if>
+        </where>
+        ORDER BY created_at DESC, id DESC
+    </select>
+</mapper>

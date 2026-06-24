@@ -1,0 +1,88 @@
+server:
+  port: 8091
+
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    # 本机 Docker PostgreSQL 当前监听在 localhost/[::1]，使用 localhost 兼容 IPv6 监听。
+    url: jdbc:postgresql://localhost:5432/cloud_web?sslmode=disable
+    username: postgres
+    password: "00000000"
+    hikari:
+      auto-commit: false
+
+  application:
+    name: cloud-bms
+  config:
+    import: optional:nacos:cloud-bms.yaml
+  cloud:
+    nacos:
+      server-addr: localhost:8848
+      username: nacos
+      password: nacos
+      discovery:
+        server-addr: localhost:8848
+        username: nacos
+        password: nacos
+      config:
+        server-addr: localhost:8848
+        username: nacos
+        password: nacos
+        file-extension: yaml
+
+mybatis:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.example.cloud.bms.dto
+  configuration:
+    # 流式查询默认抓取行数，避免一次性把大结果集拉入内存。
+    default-fetch-size: ${bms.export.fetch-size:1000}
+
+bms:
+  export:
+    # NAS 挂载根目录，本地开发默认写入临时目录。
+    nas-root-path: /tmp/cloud-bms/export
+    # EasyExcel 每批写入行数，控制内存峰值。
+    write-batch-size: 5000
+    # MyBatis 流式查询每次从数据库抓取的行数。
+    fetch-size: 1000
+    # 导出文件保留小时数。
+    expire-hours: 24
+    thread-pool:
+      # 保守并发，避免导出任务同时压垮数据库和 NAS。
+      core-size: 2
+      max-size: 4
+      queue-capacity: 50
+    compensate:
+      running-timeout-minutes: 30
+      pending-timeout-minutes: 10
+
+xxl:
+  job:
+    admin:
+      addresses: http://localhost:8099/xxl-job-admin
+    access-token: default_token
+    executor:
+      appname: cloud-bms
+      address:
+      ip:
+      port: 9998
+      logpath: logs/xxl-job/cloud-bms
+      logretentiondays: 7
+
+rabbitmq:
+  # RabbitMQ 本地连接配置
+  host: localhost
+  port: 5672
+  username: guest
+  password: guest
+
+  # 开启生产者确认，避免消息发送丢失后无感知
+  publisher-confirm-type: correlated
+  publisher-returns: true
+
+  listener:
+    simple:
+      # 消费端手动 ack，方便控制成功、重试、死信
+      acknowledge-mode: manual
+      # 每个消费者一次只拿一条，避免大导出任务并发压垮服务
+      prefetch: 1

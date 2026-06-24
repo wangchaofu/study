@@ -4,6 +4,8 @@ import org.springframework.amqp.core.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import static com.example.cloud.common.mq.OrderEventMqNames.*;
+
 /**
  * 订单事件 MQ 配置
  *
@@ -11,31 +13,6 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 public class OrderEventMqConfig {
-    /**
-     * 订单事件交换机
-     */
-    public static final String ORDER_EVENT_EXCHANGE = "order.event.exchange";
-
-    /**
-     * 订单创建事件 routingKey
-     */
-    public static final String ORDER_CREATED_ROUTING_KEY = "order.created";
-
-    /**
-     * DMS 服务消费：短信通知队列
-     */
-    public static final String ORDER_SMS_QUEUE = "order.sms.queue";
-
-    /**
-     * DMS 服务消费：日志记录队列
-     */
-    public static final String ORDER_LOG_QUEUE = "order.log.queue";
-
-    /**
-     * points 服务消费：积分发放队列
-     */
-    public static final String ORDER_POINTS_QUEUE = "order.points.queue";
-
     @Bean
     public TopicExchange orderEventExchange() {
         return new TopicExchange(ORDER_EVENT_EXCHANGE, true, false);

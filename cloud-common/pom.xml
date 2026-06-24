@@ -33,6 +33,20 @@
             <artifactId>spring-web</artifactId>
         </dependency>
 
+        <!-- Spring MVC 拦截器与 WebMvcConfigurer：用于公共幂等拦截器自动配置。 -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-webmvc</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- Redis 模板类型：用于公共幂等控制与分布式锁模板。 -->
+        <dependency>
+            <groupId>org.springframework.data</groupId>
+            <artifactId>spring-data-redis</artifactId>
+            <optional>true</optional>
+        </dependency>
+
         <!-- Servlet API：下游服务是 Spring MVC/Servlet 应用，TraceIdFilter 需要标准 Filter 接口。 -->
         <dependency>
             <groupId>jakarta.servlet</groupId>

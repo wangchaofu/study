@@ -1,5 +1,5 @@
 server:
-  port: 8083
+  port: 8090
 
 logging:
   pattern:
@@ -9,17 +9,8 @@ logging:
 spring:
   application:
     name: cloud-dms
-
-  servlet:
-    multipart:
-      # 单个上传文件的最大大小。10 万行 CSV/Excel 容易超过 Spring Boot 默认 1MB，需要显式放大。
-      max-file-size: 200MB
-      # 单次 multipart 请求的最大大小。通常要大于等于 max-file-size，避免请求体先被框架拒绝。
-      max-request-size: 200MB
-
   config:
     import: optional:nacos:cloud-dms.yaml
-
   cloud:
     nacos:
       server-addr: localhost:8848
@@ -34,8 +25,30 @@ spring:
         username: nacos
         password: nacos
         file-extension: yaml
-
 mybatis:
+  mapper-locations: classpath*:mapper/**/*.xml
   configuration:
-    # upload_large_data 查询时需要把 upload_batch_no、varchar_col_001 等列名映射到 Java 驼峰字段。
     map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+
+xxl:
+  job:
+    admin:
+      # XXL-JOB 调度中心地址；本地没有启动调度中心时，应用仍可启动，但任务不会被调度中心触发。
+      addresses: http://127.0.0.1:8080/xxl-job-admin
+    executor:
+      # 执行器名称，需要和 XXL-JOB 管理台里配置的 AppName 一致。
+      appname: cloud-dms-executor
+      # 注册地址为空时，XXL-JOB 会根据 ip 和 port 自动生成。
+      address:
+      # IP 为空时自动识别本机 IP。
+      ip:
+      # 执行器端口，调度中心会通过该端口回调任务。
+      port: 9999
+      # XXL-JOB 任务日志目录。
+      log-path: /tmp/xxl-job/cloud-dms
+      # XXL-JOB 任务日志保留天数。
+      log-retention-days: 30
+    # 访问令牌为空表示不启用鉴权；生产环境建议配置强随机 token。
+    access-token:
